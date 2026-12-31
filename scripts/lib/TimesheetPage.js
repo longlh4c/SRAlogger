@@ -3,8 +3,10 @@ const { MONTHS, formatDate } = require('./dateUtils');
 // Every selector/role used to interact with the SRA time-sheet page,
 // grouped here so the methods below only deal with interaction logic.
 const LOCATORS = {
-  logTimeButton: { role: 'button', name: 'Log Time', exact: true },
+  logTimeButton: { role: 'button', name: 'Log time', exact: true },
+  saveButton: { role: 'button', name: 'Save', exact: true },
   dialog: '[role="dialog"]',
+  errorToast: '.sra-toast--danger',
   cancelButton: { role: 'button', name: 'Cancel' },
 
   startDateInput: '#startDate',
@@ -47,10 +49,13 @@ class TimesheetPage {
       console.log('Chua dang nhap - vui long dang nhap thu cong trong cua so trinh duyet dang mo...');
       await this.page.waitForURL('**/time-sheet**', { timeout: 0 });
     }
-    await this.page.waitForSelector('button:has-text("Log Time")');
+    await this.page.waitForSelector('button:has-text("Log time")');
   }
 
   async openLogDialogFor(target) {
+    // Start from a fresh page so a dialog or toast left by a failed day
+    // cannot block this one.
+    await this.gotoTimesheet();
     await this.logTimeButton.click();
     const dialog = this.openDialog;
     await dialog.waitFor({ state: 'visible' });
@@ -80,7 +85,11 @@ class TimesheetPage {
     await input.click();
     await input.fill(searchText);
     const option = this.page.getByRole('option', { name: optionNameMatch }).first();
-    await option.waitFor({ state: 'visible', timeout: 5000 });
+    await option.waitFor({ state: 'visible', timeout: 15000 }).catch(async (err) => {
+      const toasts = await this.page.locator(LOCATORS.errorToast).allInnerTexts();
+      if (toasts.length) err.message += `\nSRA: ${toasts.join(' | ')}`;
+      throw err;
+    });
     await option.click();
   }
 
@@ -120,9 +129,10 @@ class TimesheetPage {
       await this.fillLogRow(dialog, entry);
     }
 
-    const { role, name, exact } = LOCATORS.logTimeButton;
-    await dialog.getByRole(role, { name, exact }).last().click();
-    await dialog.waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+    const { role, name, exact } = LOCATORS.saveButton;
+    await dialog.getByRole(role, { name, exact }).click();
+    // Let a timeout surface as an error: a modal that stays open was not saved.
+    await dialog.waitFor({ state: 'hidden', timeout: 10000 });
   }
 }
 

@@ -3,7 +3,7 @@ description: Tự động log timesheet SRA cho 5 ngày làm việc liên tiếp
 argument-hint: [soNgayLechSoVoiHomNay]
 ---
 
-Bạn sẽ dùng các tool Playwright MCP (`mcp__playwright__*`) để tự động hoá việc log timesheet trên `https://sra.smartosc.com/time-sheet`. Logic ngày/tuần lấy tinh thần từ test Cypress gốc `e2e/integration/SRALogger.js`, nhưng **các bước thao tác UI dưới đây đã được cập nhật theo giao diện thực tế hiện tại** (khác đáng kể so với bản Cypress cũ vốn dùng modal `#modal-create-work-log`).
+Bạn sẽ dùng các tool Playwright MCP (`mcp__playwright__*`) để tự động hoá việc log timesheet trên `https://sra.smartosc.com/time-sheet`. Logic ngày/tuần lấy tinh thần từ test Cypress gốc `e2e/integration/SRALogger.js`, nhưng **các bước thao tác UI dưới đây đã được cập nhật theo giao diện thực tế hiện tại** (khác đáng kể so với bản Cypress cũ).
 
 Ngoài cách chạy bằng Playwright MCP này, project còn có một **script Playwright độc lập** làm y hệt logic này: `scripts/sra-logger.js` (chạy bằng `node scripts/sra-logger.js [offsetDays]`, dùng chung persistent Chromium profile nên không cần đăng nhập lại). Nếu người dùng muốn chạy không tương tác/định kỳ, ưu tiên gợi ý dùng script đó thay vì lặp lại toàn bộ thao tác qua MCP.
 
@@ -28,7 +28,7 @@ Ngoài cách chạy bằng Playwright MCP này, project còn có một **script 
 
 ## Bước 3 — Với mỗi ngày trong 5 ngày
 
-1. **Mở modal Log Time**: click nút **"Log Time"** ở đầu trang (không phải "Import File"/"Export").
+1. **Mở modal Log Time**: click nút **"Log time"** (chữ "t" thường) ở đầu trang (không phải "Import File"/"Export").
 2. **Chọn ngày**: click vào ô Date (`#startDate`, textbox hiển thị dạng `YYYY-MM-DD`) để mở flatpickr calendar. Nếu tháng của ngày cần chọn khác tháng đang hiển thị, chọn đúng tháng qua dropdown `.flatpickr-monthDropdown-months` (option là tên tháng đầy đủ, ví dụ "July"); nếu khác năm thì sửa luôn ô năm cạnh đó.
 3. Trong calendar, tìm ô ngày qua CSS `.flatpickr-day[aria-label="<Month Day, Year>"]`. Dùng `browser_evaluate` kiểm tra class `flatpickr-disabled`:
    - Nếu có → ngày bị disable, click nút **"Cancel"** trong modal, bỏ qua ngày này, chuyển sang ngày tiếp theo.
@@ -43,7 +43,7 @@ Ngoài cách chạy bằng Playwright MCP này, project còn có một **script 
    - Cột **Type Of Work**: tương tự, gõ `Test execution`, click chọn option "Test execution".
    - Cột **Task Description**: điền `Manual & Auto test`.
    - Cột **Worked (HRS)**: ô này hiển thị sẵn `"8.00"` nhưng đó **chỉ là placeholder, không phải giá trị thật** — nếu submit ngay sẽ báo lỗi "Field is required". Phải click vào ô rồi gõ lại `8` để giá trị thật sự được ghi nhận.
-   - Click nút submit **"Log Time"** ở cuối modal (không phải nút "Log Time" ngoài trang — nút này nằm trong dialog, cạnh nút "Cancel").
+   - Click nút submit **"Save"** ở cuối modal (nằm trong dialog, cạnh nút "Cancel").
    - Đợi modal đóng (hoặc toast "Successfully Saved" xuất hiện) trước khi xử lý ngày tiếp theo.
 
 ## Kết quả cuối cùng
