@@ -4,10 +4,10 @@ Script `scripts/sra-logger.js` tự động log timesheet SRA cho 5 ngày làm v
 
 Chạy bằng `node` trực tiếp:
 
-```bash
+```
 node scripts/sra-logger.js          # mặc định: bắt đầu từ Thứ Hai tuần trước
-node scripts/sra-logger.js --this-week  # tuần này: từ Thứ Hai đầu tuần đến hôm nay
-node scripts/sra-logger.js --smartbox 6h --jaspal 2h             # log 2 dự án/ngày: Smartbox 6h + Jaspal 2h
+node scripts/sra-logger.js --this-week  # tuần này: từ Thứ Hai đầu tuần đến hôm nay4
+node scripts/sra-logger.js --ntuc 4h --jaspal 4h             # log 2 dự án/ngày: Smartbox 6h + Jaspal 2h
 node scripts/sra-logger.js --this-week --smartbox 6h --jaspal 2h # kết hợp: tuần này, 2 dự án
 node scripts/sra-logger.js -14      # tương đương noDaysBefore=-14
 ```
